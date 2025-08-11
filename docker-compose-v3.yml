@@ -1,0 +1,93 @@
+# To execute this docker-compose yml file use `docker-compose -f docker-compose-v2.yml up`
+# Add the `-d` flag at the end for detached execution
+# To stop the execution, hit Ctrl+C, and then `docker-compose -f docker-compose-v2.yml down`
+version: '2'
+services:
+  selenium-hub:
+    image: selenium/hub:latest
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:latest
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_SESSION_TIMEOUT=300
+      - SE_VIDEO_RECORDING_OPTIONS={"videoName":"chrome_video.mp4"}
+    volumes:
+      - videos:/videos
+    ports:
+      - "6900:5900"
+
+  edge:
+    image: selenium/node-edge:latest
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_SESSION_TIMEOUT=300
+      - SE_VIDEO_RECORDING_OPTIONS={"videoName":"edge_video.mp4"}
+    volumes:
+      - videos:/videos
+    ports:
+      - "6901:5900"
+
+  firefox:
+    image: selenium/node-firefox:latest
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_SESSION_TIMEOUT=300
+      - SE_VIDEO_RECORDING_OPTIONS={"videoName":"firefox_video.mp4"}
+    volumes:
+      - videos:/videos
+    ports:
+      - "6902:5900"
+
+  video_chrome:
+    image: selenium/video:ffmpeg-4.3.1-20211217
+    volumes:
+      - videos:/videos
+    environment:
+      - DISPLAY_CONTAINER_NAME=chrome
+      - FILE_NAME=chrome_video.mp4
+      
+   
+  video_edge:
+    image: selenium/video:ffmpeg-4.3.1-20211217
+    volumes:
+      - videos:/videos
+    environment:
+      - DISPLAY_CONTAINER_NAME=edge
+      - FILE_NAME=edge_video.mp4
+  
+  
+  video_firefox:
+    image: selenium/video:ffmpeg-4.3.1-20211217
+    volumes:
+      - videos:/videos
+    environment:
+      - DISPLAY_CONTAINER_NAME=firefox
+      - FILE_NAME=firefox_video.mp4
+
+volumes:
+  videos:
+    driver: local
+    driver_opts:
+      type: none
+      device: C:/Kishore/Work/Workspace/eclipse/SeleniumAutomationFramework3/videos
+      o: bind
